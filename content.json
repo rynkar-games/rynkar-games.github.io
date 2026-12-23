@@ -30,10 +30,14 @@
       "image": "assets/general-images/MoneyEmpireBanner.png",
       "slug": "money-empire",
       "screenshots": [
-        "assets/app-images/money-empire/money-empire-1.png",
-        "assets/app-images/money-empire/money-empire-2.png",
-        "assets/app-images/money-empire/money-empire-3.png",
-        "assets/app-images/money-empire/money-empire-4.png"
+        "assets/app-images/money-empire/money-empire-store-1.jpg",
+        "assets/app-images/money-empire/money-empire-store-2.jpg",
+        "assets/app-images/money-empire/money-empire-store-3.jpg",
+        "assets/app-images/money-empire/money-empire-store-4.jpg",
+        "assets/app-images/money-empire/money-empire-store-5.jpg",
+        "assets/app-images/money-empire/money-empire-store-6.jpg",
+        "assets/app-images/money-empire/money-empire-store-7.jpg",
+        "assets/app-images/money-empire/money-empire-store-8.jpg"
       ],
       "video": "",
       "youtubeId": "https://www.youtube.com/shorts/WVfoafzZ-r8",
@@ -120,17 +124,19 @@
       "title": "Traction Rush: Endless Climb",
       "category": "Simulation",
       "description": "Traction Rush: Endless Climb delivers an intense and \nrealistic offroad driving experience where every climb is a challenge!",
-      "image": "assets/general-images/TractionRushBanner.png",
+      "image": "assets/general-images/TractionRushNewBanner.png",
       "slug": "traction-rush",
       "screenshots": [
-        "assets/app-images/traction-rush/traction-rush-1.png",
-        "assets/app-images/traction-rush/traction-rush-2.jpg",
-        "assets/app-images/traction-rush/traction-rush-3.jpg",
-        "assets/app-images/traction-rush/traction-rush-4.jpg",
-        "assets/app-images/traction-rush/traction-rush-5.jpg"
+        "assets/app-images/traction-rush/traction-rush-store-1.png",
+        "assets/app-images/traction-rush/traction-rush-store-2.png",
+        "assets/app-images/traction-rush/traction-rush-store-3.png",
+        "assets/app-images/traction-rush/traction-rush-store-4.png",
+        "assets/app-images/traction-rush/traction-rush-store-5.png",
+        "assets/app-images/traction-rush/traction-rush-store-6.png",
+        "assets/app-images/traction-rush/traction-rush-store-7.png"
       ],
       "video": "",
-      "youtubeId": "https://www.youtube.com/shorts/9e9q9tmkfx4",
+      "youtubeId": "https://youtube.com/shorts/L8XhI-pusqw?feature=share",
       "links": {
         "googlePlay": "https://play.google.com/store/apps/details?id=com.rynkargames.tractionrushendlessclimb",
         "appStore": ""
@@ -207,7 +213,11 @@
           }
         ]
       },
-      "releaseDate": "2026"
+      "releaseDate": "2026",
+      "youtubeVideos": [
+        "https://youtube.com/shorts/L8XhI-pusqw?feature=share",
+        "https://youtube.com/shorts/0D231JUnt-E?feature=share"
+      ]
     }
   ],
   "copy": {
