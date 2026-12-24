@@ -139,7 +139,8 @@
       "youtubeId": "https://youtube.com/shorts/L8XhI-pusqw?feature=share",
       "links": {
         "googlePlay": "https://play.google.com/store/apps/details?id=com.rynkargames.tractionrushendlessclimb",
-        "appStore": ""
+        "appStore": "",
+        "privacyPolicy": "traction-rush-privacy.html"
       },
       "terms": {
         "title": "Terms of Service",
