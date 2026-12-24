@@ -43,7 +43,8 @@
       "youtubeId": "https://www.youtube.com/shorts/WVfoafzZ-r8",
       "links": {
         "googlePlay": "https://play.google.com/store/apps/details?id=com.rynkargames.moneyempiregetrich",
-        "appStore": ""
+        "appStore": "",
+        "privacyPolicy": "money-empire-privacy.html"
       },
       "terms": {
         "title": "Terms of Service",
