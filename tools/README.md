@@ -32,6 +32,8 @@ Git dışında kalır. Public depodaki dönüştürücü ve workflow kaynakları
 Koşullar/gizlilik metinleri, app-ads.txt ve `.well-known/assetlinks.json` içerikleri
 aynen kopyalanır; bu akış hukuki belgeleri yeniden üretmez. Android eşleştirmesi
 gizli klasör filtrelerine takılmasın diye Pages arşivi açıkça hazırlanır.
+Arşiv GNU tar biçimindedir; dosya yolları Pages doğrulayıcısının zorunlu tuttuğu
+`./` önekiyle yazılır. Bu biçim ve Android dosyasının pakette kalması test edilir.
 
 Pull requestlerde test ve build çalışır, yayın yapılmaz. Yayın yalnızca `main`
 dalından gerçekleşir. Workflow otomatik GITHUB_TOKEN kullanır; ayrı bir PAT veya

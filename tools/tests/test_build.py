@@ -47,7 +47,13 @@ class SiteBuildTests(unittest.TestCase):
         self.assertEqual(stats['images'], 1)
         self.assertEqual((self.root / 'content.json').read_bytes(), before)
         with tarfile.open(archive) as package:
-            names = set(package.getnames())
+            raw_names = package.getnames()
+            self.assertTrue(all(name.startswith('./') for name in raw_names),
+                            'GitHub Pages requires a literal ./ prefix for archive entries')
+            self.assertIn('./.well-known/assetlinks.json', raw_names)
+            self.assertIn('./index.html', raw_names)
+            self.assertTrue(all(not member.pax_headers for member in package.getmembers()))
+            names = {name.removeprefix('./') for name in raw_names}
             self.assertTrue(all(member.isfile() for member in package.getmembers()))
             self.assertIn('.well-known/assetlinks.json', names)
             self.assertIn('app-ads.txt', names)

@@ -142,12 +142,14 @@ def build(root: Path, restore_git_times=False, archive: Path | None = None):
         if archive.is_relative_to(output):
             raise ValueError('The deployment archive must be outside the built site.')
         archive.parent.mkdir(parents=True, exist_ok=True)
-        with tarfile.open(archive, 'w') as package:
+        # Pages validates the literal './' prefix, even though ordinary tar
+        # extractors also accept unprefixed paths. Match GNU tar's format too.
+        with tarfile.open(archive, 'w', format=tarfile.GNU_FORMAT) as package:
             for source in sorted(output.rglob('*')):
                 if source.is_symlink():
                     raise ValueError('Deployment archives cannot contain symbolic links.')
                 if source.is_file():
-                    package.add(source, arcname=source.relative_to(output).as_posix(), recursive=False)
+                    package.add(source, arcname='./' + source.relative_to(output).as_posix(), recursive=False)
     return result['stats']
 
 
