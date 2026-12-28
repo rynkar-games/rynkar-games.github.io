@@ -1,0 +1,86 @@
+name: Optimize images and publish Pages
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pages: read
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: tools/requirements.txt
+
+      - name: Install image converter
+        run: python -m pip install --requirement tools/requirements.txt
+
+      - name: Test publishing tools
+        run: python -m unittest discover -s tools/tests -v
+
+      - name: Restore processed image cache
+        uses: actions/cache@v4
+        with:
+          path: .image-cache
+          key: ${{ runner.os }}-images-v1-${{ hashFiles('tools/*.py', 'tools/requirements.txt') }}-${{ github.sha }}
+          restore-keys: |
+            ${{ runner.os }}-images-v1-${{ hashFiles('tools/*.py', 'tools/requirements.txt') }}-
+
+      - name: Build optimized website and Pages archive
+        run: python tools/build_site.py --restore-git-times --archive "$RUNNER_TEMP/artifact.tar"
+
+      - name: Write image report
+        run: cat _site-build-report.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Configure Pages
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: actions/configure-pages@v5
+
+      # Package ourselves so .well-known/assetlinks.json is not filtered out.
+      - name: Upload Pages archive
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@v4
+        with:
+          name: github-pages
+          path: ${{ runner.temp }}/artifact.tar
+          if-no-files-found: error
+          retention-days: 1
+
+  deploy:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

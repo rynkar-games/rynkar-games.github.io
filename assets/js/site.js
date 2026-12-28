@@ -18,7 +18,26 @@
   const url=game.links?.privacyPolicy;
   return typeof url==='string'&&/^[a-z0-9]+(?:-[a-z0-9]+)*\.html$/.test(url)?escape(url):safeUrl(url);
  };
- const image = (src, alt, klass='', eager=false) => safeUrl(src) ? `<img src="${safeUrl(src)}" alt="${escape(alt)}" class="${klass}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">` : '';
+ let imageAssets={};
+ const image = (src, alt, klass='', eager=false, sizes='(max-width: 700px) 100vw, 50vw') => {
+  if(!safeUrl(src))return '';
+  const asset=imageAssets[src];
+  const loading=eager?'fetchpriority="high" loading="eager"':'loading="lazy"';
+  if(!asset||!safeUrl(asset.src))return `<img src="${safeUrl(src)}" alt="${escape(alt)}" class="${klass}" ${loading} decoding="async">`;
+  const preview=/^data:image\/webp;base64,[A-Za-z0-9+/=]+$/.test(asset.preview)?asset.preview:'';
+  const width=Math.max(1,Number(asset.width)||1),height=Math.max(1,Number(asset.height)||1);
+  const sources=(asset.variants||[]).filter(v=>safeUrl(v.src)&&Number(v.width)>0).map(v=>`${safeUrl(v.src)} ${Number(v.width)}w`).join(', ');
+  return `<span class="media-shell" data-progressive style="aspect-ratio:${width}/${height};${preview?`--image-preview:url('${preview}')`:''}"><img src="${safeUrl(asset.src)}" ${sources?`srcset="${sources}" sizes="${escape(sizes)}"`:''} width="${width}" height="${height}" alt="${escape(alt)}" class="${klass}" data-fallback="${safeUrl(asset.source||src)}" ${loading} decoding="async"></span>`;
+ };
+ function revealImages(scope=app){
+  scope.querySelectorAll('[data-progressive]').forEach(shell=>{
+   const img=shell.querySelector('img');let fallbackUsed=false;
+   const reveal=()=>{const ready=img.decode?img.decode():Promise.resolve();ready.catch(()=>{}).then(()=>{if(img.naturalWidth>0)shell.classList.add('is-loaded')})};
+   img.addEventListener('load',reveal);
+   img.addEventListener('error',()=>{if(!fallbackUsed&&img.dataset.fallback){fallbackUsed=true;img.removeAttribute('srcset');img.src=img.dataset.fallback}else shell.classList.add('is-failed')});
+   if(img.complete&&img.naturalWidth>0)reveal();
+  });
+ }
  const titleMarkup = value => {
   const template = document.createElement('template'); template.innerHTML = value || '';
   function sanitize(node) { return [...node.childNodes].map(child => child.nodeType === Node.TEXT_NODE ? escape(child.textContent) : child.nodeType !== Node.ELEMENT_NODE ? '' : child.tagName === 'BR' ? '<br>' : child.tagName === 'SPAN' ? `<span class="text-gradient">${sanitize(child)}</span>` : sanitize(child)).join(''); }
@@ -40,7 +59,7 @@
  }
  let data, shots=[], shotIndex=0;
  const copy = (key, fallback='') => escape(data.copy?.[key] ?? fallback);
- const brand = () => `<a href="index.html" class="brand" aria-label="${escape(data.siteSettings.logo)} home">${image(data.siteSettings.logoImage, '', '', true)}<span class="wordmark">${escape(data.siteSettings.logo.replace(/\s+games$/i,''))}<small>GAMES</small></span></a>`;
+ const brand = () => `<a href="index.html" class="brand" aria-label="${escape(data.siteSettings.logo)} home">${image(data.siteSettings.logoImage, '', '', true, '56px')}<span class="wordmark">${escape(data.siteSettings.logo.replace(/\s+games$/i,''))}<small>GAMES</small></span></a>`;
  function header() { return `<a class="skip" href="#main">Skip to content</a><header class="header"><nav class="nav wrap" aria-label="Main navigation">${brand()}<button class="menu-toggle" aria-expanded="false" aria-controls="nav-links">${icon('menu')} Menu</button><div class="nav-links" id="nav-links"><a href="index.html#games">The games</a><a href="index.html#about">The studio</a>${external(data.siteSettings.socialLinks.googlePlay,'Google Play')}<a href="index.html#contact" class="nav-contact">Get in touch</a></div></nav></header>`; }
  function footer() { return `<footer class="footer"><div class="wrap"><div class="footer-top">${brand()}<p class="footer-tag">${copy('footerText')}</p><div class="footer-links"><a href="index.html#games">Games</a><a href="index.html#about">Studio</a><a href="index.html#contact">Contact</a></div></div><div class="footer-bottom"><span>© ${new Date().getFullYear()} ${escape(data.siteSettings.logo)}. All rights reserved.</span><div class="footer-legal">${data.games.filter(g=>g.terms).map(g=>`<a href="${termsHref(g)}">${escape(g.title)} · Terms</a>${privacyHref(g)?`<a href="${privacyHref(g)}">${escape(g.title)} · Privacy Policy</a>`:''}`).join('')}<a href="app-ads.txt">app-ads.txt</a></div></div></div></footer>`; }
  function storeButtons(game) { return external(game.links.googlePlay,'Google Play','button gold','googlePlay') + external(game.links.appStore,'App Store','button','apple'); }
@@ -51,7 +70,7 @@
  }
  function detail(game) {
   const videos=gameVideos(game),id=videos[0]?.id; shots=game.screenshots;
-  return `<main id="main"><div class="wrap"><nav class="breadcrumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span>/</span><a href="index.html#games">Games</a><span>/</span><span>${escape(game.title)}</span></nav><section class="detail-hero"><div><div class="eyebrow">${escape(game.category)}</div><h1>${escape(game.title)}</h1><p class="detail-description">${escape(game.description)}</p><div class="actions">${storeButtons(game)}${id ? `<button class="button" data-video="${id}" data-portrait="${videos[0].portrait}">${icon('play')} Watch trailer</button>` : ''}</div><dl class="detail-meta"><div><dt>Developer</dt><dd>${escape(data.siteSettings.logo)}</dd></div>${game.releaseDate ? `<div><dt>Release</dt><dd>${escape(game.releaseDate)}</dd></div>` : ''}</dl>${game.terms ? `<div class="detail-legal"><a href="${termsHref(game)}" class="text-link">Terms of Service</a>${privacyHref(game)?`<a href="${privacyHref(game)}" class="text-link">Privacy Policy</a>`:''}</div>` : ''}</div><div class="detail-visual">${image(game.image,game.title,'detail-cover',true)}</div></section></div>${shots.length ? `<section class="section wrap"><div class="section-head"><div><div class="eyebrow">A closer look</div><h2>Inside the game.</h2></div><p>Get a feel for the world before you jump in.</p></div><div class="gallery">${shots.map((src,i)=>`<button class="shot" data-shot="${i}" aria-label="Enlarge ${escape(game.title)} screenshot ${i+1}">${image(src,`${game.title} — screenshot ${i+1}`)}</button>`).join('')}</div></section>` : ''}${trailerSection(game,videos)}<section class="section wrap"><div class="section-head"><div><div class="eyebrow">Keep exploring</div><h2>More from the studio.</h2></div><a href="index.html#games" class="text-link">All games</a></div><div class="game-grid">${data.games.filter(g=>g.slug!==game.slug).map(card).join('')}</div></section></main>`;
+  return `<main id="main"><div class="wrap"><nav class="breadcrumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span>/</span><a href="index.html#games">Games</a><span>/</span><span>${escape(game.title)}</span></nav><section class="detail-hero"><div><div class="eyebrow">${escape(game.category)}</div><h1>${escape(game.title)}</h1><p class="detail-description">${escape(game.description)}</p><div class="actions">${storeButtons(game)}${id ? `<button class="button" data-video="${id}" data-portrait="${videos[0].portrait}">${icon('play')} Watch trailer</button>` : ''}</div><dl class="detail-meta"><div><dt>Developer</dt><dd>${escape(data.siteSettings.logo)}</dd></div>${game.releaseDate ? `<div><dt>Release</dt><dd>${escape(game.releaseDate)}</dd></div>` : ''}</dl>${game.terms ? `<div class="detail-legal"><a href="${termsHref(game)}" class="text-link">Terms of Service</a>${privacyHref(game)?`<a href="${privacyHref(game)}" class="text-link">Privacy Policy</a>`:''}</div>` : ''}</div><div class="detail-visual">${image(game.image,game.title,'detail-cover',true)}</div></section></div>${shots.length ? `<section class="section wrap"><div class="section-head"><div><div class="eyebrow">A closer look</div><h2>Inside the game.</h2></div><p>Get a feel for the world before you jump in.</p></div><div class="gallery">${shots.map((src,i)=>`<button class="shot" data-shot="${i}" aria-label="Enlarge ${escape(game.title)} screenshot ${i+1}">${image(src,`${game.title} — screenshot ${i+1}`,'',false,'(max-width: 700px) 64vw, 25vw')}</button>`).join('')}</div></section>` : ''}${trailerSection(game,videos)}<section class="section wrap"><div class="section-head"><div><div class="eyebrow">Keep exploring</div><h2>More from the studio.</h2></div><a href="index.html#games" class="text-link">All games</a></div><div class="game-grid">${data.games.filter(g=>g.slug!==game.slug).map(card).join('')}</div></section></main>`;
  }
  function terms(game) {
   const terms=game.terms; if(!terms) throw Error('This game has no terms document.');
@@ -59,9 +78,20 @@
   return `<main class="wrap" id="main"><nav class="breadcrumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span>/</span><a href="${gameHref(game)}">${escape(game.title)}</a><span>/</span><span>Legal</span></nav><header class="legal-heading"><div class="eyebrow">Legal information</div><h1>${escape(terms.title)}</h1><p>${escape(game.title)}</p><div class="legal-meta"><span>Last updated: <time datetime="${escape(terms.updated)}">${escape(terms.updated)}</time></span><a href="${gameHref(game)}">Back to the game</a>${privacyHref(game)?`<a href="${privacyHref(game)}">Privacy Policy</a>`:''}</div></header><div class="legal-layout"><aside class="legal-toc"><p>In this document</p><nav aria-label="Document sections">${terms.sections.map((s,i)=>`<a href="#section-${i}">${escape(s.title)}</a>`).join('')}</nav></aside><article><p class="legal-intro">${replace(terms.intro)}</p>${terms.sections.map((s,i)=>`<section class="legal-section" id="section-${i}"><h2>${escape(s.title)}</h2>${s.paragraphs.map(p=>`<p>${replace(p)}</p>`).join('')}${s.items?.length ? `<ul>${s.items.map(item=>`<li>${replace(item)}</li>`).join('')}</ul>` : ''}</section>`).join('')}<div class="legal-contact"><p>${escape(data.siteSettings.logo)}</p><a href="mailto:${escape(data.siteSettings.contactEmail)}">${escape(data.siteSettings.contactEmail)}</a></div></article></div></main>`;
  }
  function dialogs() {return `<dialog id="lightbox" aria-label="Screenshot gallery"><div class="dialog-head"><span id="shot-count"></span><button class="icon-button" data-close aria-label="Close gallery">${icon('close')}</button></div><div class="lightbox-stage"><button class="icon-button" id="shot-prev" aria-label="Previous screenshot">${icon('left')}</button><img id="shot-image" alt=""><button class="icon-button" id="shot-next" aria-label="Next screenshot">${icon('right')}</button></div></dialog><dialog id="video-dialog" class="video-dialog" aria-label="Game trailer"><div class="dialog-head"><span>Official trailer</span><button class="icon-button" data-close aria-label="Close trailer">${icon('close')}</button></div><div class="video-stage"></div></dialog>`;}
- function showShot(index){shotIndex=(index+shots.length)%shots.length;const img=document.getElementById('shot-image'); img.src=safeUrl(shots[shotIndex]).replaceAll('&amp;','&');img.alt=`Screenshot ${shotIndex+1} of ${shots.length}`;document.getElementById('shot-count').textContent=`${shotIndex+1} / ${shots.length}`;}
+ function showShot(index){
+  shotIndex=(index+shots.length)%shots.length;
+  const img=document.getElementById('shot-image'),source=shots[shotIndex],asset=imageAssets[source];
+  const selected=String(shotIndex);img.dataset.selected=selected;img.classList.add('is-loading');
+  img.style.backgroundImage=asset?.preview&&/^data:image\/webp;base64,[A-Za-z0-9+/=]+$/.test(asset.preview)?`url('${asset.preview}')`:'';
+  img.onload=()=>{const ready=img.decode?img.decode():Promise.resolve();ready.catch(()=>{}).then(()=>{if(img.dataset.selected===selected)img.classList.remove('is-loading')})};
+  img.onerror=()=>img.classList.remove('is-loading');
+  if(asset){img.width=asset.width;img.height=asset.height}
+  img.src=safeUrl(asset?.src||source).replaceAll('&amp;','&');img.alt=`Screenshot ${shotIndex+1} of ${shots.length}`;
+  document.getElementById('shot-count').textContent=`${shotIndex+1} / ${shots.length}`;
+ }
  function iframe(id){return `<iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1" title="Official game trailer" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;}
  function events(){
+  revealImages();
   const menu=document.querySelector('.menu-toggle'), links=document.querySelector('.nav-links');
   menu.onclick=()=>{const open=menu.getAttribute('aria-expanded')!=='true';menu.setAttribute('aria-expanded',String(open));links.classList.toggle('open',open)};
   links.onclick=e=>{if(e.target.closest('a')){menu.setAttribute('aria-expanded','false');links.classList.remove('open')}};
@@ -83,7 +113,8 @@
   for(const [selector,content] of [['meta[name="description"]',description],['meta[property="og:title"]',title],['meta[property="og:description"]',description],['meta[property="og:image"]',new URL(game?.image||data.siteSettings.logoImage,location.href).href]]) {const meta=document.querySelector(selector);if(meta)meta.content=content;}
  }
  async function init(){try{
-  const response=await fetch('content.json',{cache:'no-cache'});if(!response.ok)throw Error('Content could not be loaded.'); data=await response.json();
+  const [response,manifest]=await Promise.all([fetch('content.json',{cache:'no-cache'}),fetch('assets/optimized/manifest.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).catch(()=>({}))]);
+  if(!response.ok)throw Error('Content could not be loaded.'); data=await response.json();imageAssets=manifest.images||{};
   const page=document.body.dataset.page||'home',slug=document.body.dataset.game||new URLSearchParams(location.search).get('game');
   const game=page==='home'?null:data.games.find(g=>g.slug===slug);if(page!=='home'&&!game)throw Error('Game not found.');
   if(/^#[\da-f]{6}$/i.test(data.siteSettings.primaryColor))document.documentElement.style.setProperty('--gold',data.siteSettings.primaryColor);

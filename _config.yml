@@ -1,4 +1,5 @@
 exclude:
   - _local-editor
+  - tools
 include:
   - .well-known

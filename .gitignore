@@ -2,3 +2,11 @@
 /_local-editor/
 content.json.*.tmp
 /*-terms.html.*.tmp
+# Generated locally or in GitHub Actions; source images stay tracked.
+/assets/optimized/
+/_site/
+/.image-cache/
+/.site-build-*/
+/_site-build-report.md
+/tools/__pycache__/
+/tools/tests/__pycache__/
