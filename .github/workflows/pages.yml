@@ -49,8 +49,8 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-images-v1-${{ hashFiles('tools/*.py', 'tools/requirements.txt') }}-
 
-      - name: Build optimized website and Pages archive
-        run: python tools/build_site.py --restore-git-times --archive "$RUNNER_TEMP/artifact.tar"
+      - name: Build optimized website
+        run: python tools/build_site.py --restore-git-times
 
       - name: Write image report
         run: cat _site-build-report.md >> "$GITHUB_STEP_SUMMARY"
@@ -59,14 +59,12 @@ jobs:
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         uses: actions/configure-pages@v5
 
-      # Package ourselves so .well-known/assetlinks.json is not filtered out.
-      - name: Upload Pages archive
+      - name: Package and upload Pages website
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-pages-artifact@v5.0.1
         with:
-          name: github-pages
-          path: ${{ runner.temp }}/artifact.tar
-          if-no-files-found: error
+          path: _site/
+          include-hidden-files: true
           retention-days: 1
 
   deploy:
@@ -83,4 +81,4 @@ jobs:
     steps:
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5

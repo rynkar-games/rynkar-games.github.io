@@ -31,9 +31,12 @@ testler, build araçları ve Git dosyaları web sitesine konulmaz. Admin kaynakl
 Git dışında kalır. Public depodaki dönüştürücü ve workflow kaynakları görülebilir.
 Koşullar/gizlilik metinleri, app-ads.txt ve `.well-known/assetlinks.json` içerikleri
 aynen kopyalanır; bu akış hukuki belgeleri yeniden üretmez. Android eşleştirmesi
-gizli klasör filtrelerine takılmasın diye Pages arşivi açıkça hazırlanır.
-Arşiv GNU tar biçimindedir; dosya yolları Pages doğrulayıcısının zorunlu tuttuğu
-`./` önekiyle yazılır. Bu biçim ve Android dosyasının pakette kalması test edilir.
+gizli klasör filtrelerine takılmasın diye resmî `upload-pages-artifact@v5.0.1`
+paketleyicisinin `include-hidden-files: true` seçeneği kullanılır. Bu seçenek
+yalnızca herkese açık dosyalardan oluşan `_site/` klasörüne uygulanır.
+Linux'ta geçici dosyaların kapalı izinleri taşınmasın diye yayın klasörleri
+0755, dosyalar 0644 yapılır. Actions artık Python'un isteğe bağlı yerel tar
+çıktısını kullanmaz; arşivi doğrudan resmî Pages aracı hazırlar.
 
 Pull requestlerde test ve build çalışır, yayın yapılmaz. Yayın yalnızca `main`
 dalından gerçekleşir. Workflow otomatik GITHUB_TOKEN kullanır; ayrı bir PAT veya

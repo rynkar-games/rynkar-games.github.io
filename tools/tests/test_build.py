@@ -55,6 +55,7 @@ class SiteBuildTests(unittest.TestCase):
             self.assertTrue(all(not member.pax_headers for member in package.getmembers()))
             names = {name.removeprefix('./') for name in raw_names}
             self.assertTrue(all(member.isfile() for member in package.getmembers()))
+            self.assertTrue(all(member.mode == 0o644 for member in package.getmembers()))
             self.assertIn('.well-known/assetlinks.json', names)
             self.assertIn('app-ads.txt', names)
             self.assertIn('assets/optimized/manifest.json', names)
@@ -62,6 +63,12 @@ class SiteBuildTests(unittest.TestCase):
             self.assertFalse(any(name.startswith(('_local-editor/', 'tools/', '.git/', '.github/')) for name in names))
         for name in ('app-ads.txt', '.well-known/assetlinks.json', 'sample-terms.html', 'sample-privacy.html'):
             self.assertEqual((self.root / name).read_bytes(), (self.root / '_site' / name).read_bytes())
+        if os.name == 'posix':
+            output = self.root / '_site'
+            self.assertEqual(output.stat().st_mode & 0o777, 0o755)
+            for path in output.rglob('*'):
+                expected = 0o755 if path.is_dir() else 0o644
+                self.assertEqual(path.stat().st_mode & 0o777, expected, str(path))
 
     def test_cache_reuses_unchanged_images_and_removes_old_generated_versions(self):
         build(self.root)

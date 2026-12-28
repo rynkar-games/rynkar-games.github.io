@@ -127,6 +127,11 @@ def build(root: Path, restore_git_times=False, archive: Path | None = None):
                 old.unlink()
         write_atomic(stage / '.nojekyll', '')
         validate_site(root, stage, result['data'], result)
+        # TemporaryDirectory/mkstemp use 0700/0600 on Linux. Public Pages
+        # output must be readable/traversable by the server after extraction.
+        stage.chmod(0o755)
+        for path in stage.rglob('*'):
+            path.chmod(0o755 if path.is_dir() else 0o644)
         if output.exists():
             shutil.rmtree(output)  # Checked, fixed checkout-local directory above.
         shutil.move(str(stage), str(output))
@@ -149,7 +154,10 @@ def build(root: Path, restore_git_times=False, archive: Path | None = None):
                 if source.is_symlink():
                     raise ValueError('Deployment archives cannot contain symbolic links.')
                 if source.is_file():
-                    package.add(source, arcname='./' + source.relative_to(output).as_posix(), recursive=False)
+                    info = package.gettarinfo(source, arcname='./' + source.relative_to(output).as_posix())
+                    info.mode = 0o644
+                    with source.open('rb') as stream:
+                        package.addfile(info, stream)
     return result['stats']
 
 
