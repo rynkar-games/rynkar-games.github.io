@@ -26,7 +26,7 @@
       "id": 1,
       "title": "Money Empire: Get Rich",
       "category": "Arcade-Idle",
-      "description": "Money, gold, silver, cryptocurrency... \nStart with a little cash and build your own minting empire!\nPrint your own currency, hire new employees, and don't forget to maintain your \nbrand-new printing machines!\n",
+      "description": "Build your own mint, hire staff and expand into three branches. Contains ads and optional in-app purchases through Google Play. In-game currency has no cash value.",
       "image": "assets/app-images/money-empire/Money-Empire-Feature-1024x500.png",
       "slug": "money-empire",
       "screenshots": [
@@ -49,7 +49,7 @@
       },
       "terms": {
         "title": "Terms of Service",
-        "updated": "2026-11-13",
+        "updated": "2026-12-30",
         "intro": "Welcome to {{gameTitle}}, developed and published by {{studioName}} (\"we\", \"us\", or \"our\"). By downloading, installing, or using the game, you agree to these Terms of Service. If you do not agree with these terms, please do not use the game.",
         "sections": [
           {
@@ -69,6 +69,18 @@
             "paragraphs": [
               "The game may display advertisements provided by third-party advertising partners. These partners may collect and process certain information in accordance with their own privacy policies.",
               "We are not responsible for the content, products, or services offered through third-party advertisements."
+            ],
+            "items": []
+          },
+          {
+            "title": "Purchases, offers and refunds",
+            "paragraphs": [
+              "Purchases are optional. Google Play processes one-time purchases in the game. Review the product, currency, applicable taxes and final price shown by Google Play before confirming. A pending payment gives no benefit until Play confirms payment and the game verifies the purchase.",
+              "No Ads removes banner ads and automatic full-screen ad breaks for as long as you own it. The Starter Pack grants the same benefit plus 200 gems once. With either product, you can still choose to watch rewarded ads. Buying one disables the other in the game.",
+              "Gem packs are consumable. You can buy them again after delivery. Gems can unlock outfit and branch styles. A preview costs nothing. A branch style applies in that branch and does not unlock it or change earnings.",
+              "Limited offers depend on eligibility, region and availability on Google Play. The countdown shows time left in the scheduled offer. Opening the shop again does not restart it. If the price changes before checkout, review the new price before proceeding.",
+              "If a purchase is missing, reopen the game online with the Google Play account used for the purchase and select Restore purchases in the Gem Shop. This checks existing purchases without charging you. It can recover the permanent ad removal benefit and retry unfinished deliveries. It does not recreate consumed packs, the delivered Starter Pack bonus, spent gems, styles or saved progress after local data loss.",
+              "For a payment or delivery issue, contact Rynkar Games with the product name and Google Play order ID. Never send card details or passwords. You may request a refund through Google Play or contact us. Refunds follow Google Play rules and applicable law. A refund or revocation can end the associated entitlement. Nothing in these terms limits mandatory consumer rights."
             ],
             "items": []
           },
