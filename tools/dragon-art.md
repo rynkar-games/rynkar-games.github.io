@@ -9,5 +9,7 @@ Baş sol üstte, geriye uzanan boynuzlar ve keskin sırt dikenleri; merkez
 mevcut logonun yerleşmesi için tamamen saydam. Metalik, ince işlenmiş
 detaylar; yazı, ek logo ve arka plan olmadan ayrı dekoratif görsel.
 
-CSS animasyonu 80 saniyede bir tur atar. Hareketi azaltma tercihi açıksa
+CSS animasyonu saat yönünün tersine 80 saniyede bir tur atar. SVG yer değiştirme
+filtresi gövdeye döngüsel, yumuşak kıvrılma hareketi verir; merkezdeki logoyu
+etkilemez. Hareketi azaltma tercihi açıksa filtre oluşturulmaz ve
 animasyon durur. Orijinal logo değiştirilmez.
