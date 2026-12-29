@@ -70,7 +70,7 @@ function poseSpine(spine, seconds) {
   for (let row = 0; row <= segments; row++) {
     const t = row / segments;
     // Leave more room for the head. The rest of the body spans a shorter arc.
-    const arc = 238 * t + 122 * t * (1 - t) ** 3;
+    const arc = 270 * t + 90 * t * (1 - t) ** 3;
     const angle = (197 + arc - seconds * 18) * radians;
     // The bend travels from head to tail, with more swing toward the tip.
     const swing = 5 + 31 * t;
@@ -89,8 +89,11 @@ function skinMesh(vertices, spine) {
     const length = Math.hypot(dx, dy);
     const x = spine[row * 2];
     const y = spine[row * 2 + 1];
+    // Keep the head's proportions and ease into a slimmer body and tail.
+    const body = Math.max(0, Math.min(1, (row / segments - 0.08) / 0.2));
+    const thickness = 1 - 0.24 * body * body * (3 - 2 * body);
     for (let col = 0; col < rowSize; col++) {
-      const offset = innerRadius - spineRadius + (outerRadius - innerRadius) * col / crossSections;
+      const offset = (innerRadius - spineRadius + (outerRadius - innerRadius) * col / crossSections) * thickness;
       const index = (row * rowSize + col) * 4;
       vertices[index] = (x + dy / length * offset) * 2 / drawingSize;
       vertices[index + 1] = -(y - dx / length * offset) * 2 / drawingSize;

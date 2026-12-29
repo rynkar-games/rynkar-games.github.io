@@ -10,5 +10,5 @@ mevcut logonun yerleşmesi için tamamen saydam. Metalik, ince işlenmiş
 detaylar; yazı, ek logo ve arka plan olmadan ayrı dekoratif görsel.
 
 WebGL dokuyu bir gövde iskeletine bağlar. Baş, saat yönünün tersine ilerler;
-gövde ve kuyruk yaklaşık 238 derecelik açık bir yay üzerinde onu takip eder.
+gövde ve kuyruk yaklaşık 270 derecelik açık bir yay üzerinde onu takip eder.
 Hareketi azaltma tercihinde ejderha tek bir pozda kalır.
