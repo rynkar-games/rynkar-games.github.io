@@ -9,7 +9,6 @@ Baş sol üstte, geriye uzanan boynuzlar ve keskin sırt dikenleri; merkez
 mevcut logonun yerleşmesi için tamamen saydam. Metalik, ince işlenmiş
 detaylar; yazı, ek logo ve arka plan olmadan ayrı dekoratif görsel.
 
-CSS animasyonu saat yönünün tersine 80 saniyede bir tur atar. SVG yer değiştirme
-filtresi gövdeye döngüsel, yumuşak kıvrılma hareketi verir; merkezdeki logoyu
-etkilemez. Hareketi azaltma tercihi açıksa filtre oluşturulmaz ve
-animasyon durur. Orijinal logo değiştirilmez.
+WebGL dokuyu bir gövde iskeletine bağlar. Baş, saat yönünün tersine ilerler;
+gövde ve kuyruk yaklaşık 238 derecelik açık bir yay üzerinde onu takip eder.
+Hareketi azaltma tercihinde ejderha tek bir pozda kalır.

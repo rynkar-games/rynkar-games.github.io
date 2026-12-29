@@ -25,11 +25,18 @@ dialog{color:var(--text);border:1px solid #d5b56d44;border-radius:5px;background
 
 /* Gold and charcoal dragon circles the original studio logo. */
 .hero-art:before{width:94%;height:94%;border-color:#d5b56d16}
-.hero-art:after{width:120%;height:120%;border:0;border-radius:0;background:url('../general-images/rynkar-dragon-orbit.png') center/contain no-repeat;opacity:1;z-index:1;pointer-events:none;animation:dragon-orbit 80s linear infinite;filter:url('#dragon-undulate');will-change:transform}
+.hero-art:after{content:none}
+.dragon-canvas{
+  position:absolute;
+  top:50%;
+  left:50%;
+  width:120%;
+  height:120%;
+  transform:translate(-50%,-50%);
+  z-index:1;
+  pointer-events:none;
+}
 .hero-art>img,.hero-art>.media-shell{width:76%;mix-blend-mode:normal}
 .hero-art .art-note{bottom:-12%;right:auto;text-align:center}
-@keyframes dragon-orbit{from{transform:rotate(-18deg)}to{transform:rotate(-378deg)}}
-.dragon-motion-defs{position:absolute;width:0;height:0;overflow:hidden;pointer-events:none}
-@media(max-width:700px){.hero-art{margin-block:40px 45px}.hero-art:after{width:118%;height:118%}.hero-art .art-note{bottom:-13%;font-size:7px;letter-spacing:.14em}}
-@media(prefers-reduced-motion:reduce){.hero-art:after{animation:none;filter:none;will-change:auto}}
+@media(max-width:700px){.hero-art{margin-block:40px 45px}.dragon-canvas{width:118%;height:118%}.hero-art .art-note{bottom:-13%;font-size:7px;letter-spacing:.14em}}
 .trailer-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:30px;max-width:900px;margin-inline:auto}.trailer-card{width:100%;min-width:0}.trailer-frame.portrait{aspect-ratio:9/16;width:100%;max-width:360px}.trailer-frame.portrait>img{object-fit:cover;opacity:.55}.video-caption{display:flex;justify-content:space-between;align-items:center;gap:15px;max-width:360px;margin:18px auto 0;font-size:13px;color:var(--gold)}.video-caption .text-link{font-size:12px}.video-dialog.portrait{width:min(420px,43dvh,95vw)}.video-dialog.portrait .video-stage{aspect-ratio:9/16}

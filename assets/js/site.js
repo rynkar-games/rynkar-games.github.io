@@ -112,10 +112,6 @@
   document.title=title;
   for(const [selector,content] of [['meta[name="description"]',description],['meta[property="og:title"]',title],['meta[property="og:description"]',description],['meta[property="og:image"]',new URL(game?.image||data.siteSettings.logoImage,location.href).href]]) {const meta=document.querySelector(selector);if(meta)meta.content=content;}
  }
- function dragonMotion(){
-  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return '';
-  return `<svg class="dragon-motion-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><defs><filter id="dragon-undulate" x="-12%" y="-12%" width="124%" height="124%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="0.008 0.014" numOctaves="1" seed="8" result="ripple"><animate attributeName="baseFrequency" values="0.008 0.014;0.014 0.008;0.008 0.014" dur="7s" repeatCount="indefinite"/></feTurbulence><feDisplacementMap in="SourceGraphic" in2="ripple" scale="16" xChannelSelector="R" yChannelSelector="G"><animate attributeName="scale" values="12;24;12" dur="5s" repeatCount="indefinite"/></feDisplacementMap></filter></defs></svg>`;
- }
  async function init(){try{
   const [response,manifest]=await Promise.all([fetch('content.json',{cache:'no-cache'}),fetch('assets/optimized/manifest.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).catch(()=>({}))]);
   if(!response.ok)throw Error('Content could not be loaded.'); data=await response.json();imageAssets=manifest.images||{};
@@ -123,7 +119,12 @@
   const game=page==='home'?null:data.games.find(g=>g.slug===slug);if(page!=='home'&&!game)throw Error('Game not found.');
   if(/^#[\da-f]{6}$/i.test(data.siteSettings.primaryColor))document.documentElement.style.setProperty('--gold',data.siteSettings.primaryColor);
   if(/^#[\da-f]{6}$/i.test(data.siteSettings.secondaryColor))document.documentElement.style.setProperty('--light-gold',data.siteSettings.secondaryColor);
-  metadata(game,page); app.innerHTML=header()+(page==='terms'?terms(game):page==='game'?detail(game):home())+footer()+dialogs()+(page==='home'?dragonMotion():'');events();
+  metadata(game,page); app.innerHTML=header()+(page==='terms'?terms(game):page==='game'?detail(game):home())+footer()+dialogs();events();
+  if(page==='home'){
+   import('./dragon.js')
+    .then(({mountDragon})=>mountDragon(app.querySelector('.hero-art')))
+    .catch(error=>console.warn('Dragon animation could not load.',error));
+  }
   if(location.hash)requestAnimationFrame(()=>document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView());
  }catch(error){if(!app.hasAttribute('data-static-content'))app.innerHTML=`<main class="wrap load-message" id="main"><div class="eyebrow">Rynkar Games</div><h1>Something didn’t load.</h1><p>${escape(error.message)}</p><p>Try refreshing the page, or <a href="index.html">return home</a>.</p></main>`;console.error(error);}}
  init();
