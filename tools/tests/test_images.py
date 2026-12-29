@@ -60,7 +60,7 @@ class ImagePreparationTests(unittest.TestCase):
     def test_tiff_extension_recovery_and_alpha(self):
         self.make('transparent.TIFF', mode='RGBA')
         result = prepare(self.root, self.document('assets/transparent.jpg'))
-        self.assertEqual(result['data']['siteSettings']['logoImage'], 'assets/transparent.TIFF')
+        self.assertEqual(result['data']['siteSettings']['logoImage'], 'assets/transparent.jpg')
         with Image.open(self.root / result['images']['assets/transparent.jpg']['src']) as output:
             self.assertEqual(output.mode, 'RGBA')
             self.assertEqual(output.getchannel('A').getextrema(), (0, 0))
@@ -83,6 +83,18 @@ class ImagePreparationTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     prepare(self.root, broken)
                 self.assertEqual(manifest.read_bytes(), previous)
+
+    def test_studio_logo_stays_original_and_leaves_old_manifest(self):
+        logo = self.make('logo.png')
+        self.make('photo.jpg')
+        before = logo.read_bytes()
+        prepare(self.root, self.document('assets/logo.png'))
+        document = self.document('assets/photo.jpg')
+        document['siteSettings']['logoImage'] = 'assets/logo.png'
+        result = prepare(self.root, document)
+        self.assertNotIn('assets/logo.png', result['images'])
+        self.assertEqual(result['data']['siteSettings']['logoImage'], 'assets/logo.png')
+        self.assertEqual(logo.read_bytes(), before)
 
 
 if __name__ == '__main__':

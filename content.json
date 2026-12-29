@@ -38,7 +38,10 @@
         "assets/app-images/money-empire/money-empire-store-6.png"
       ],
       "video": "",
-      "youtubeId": "https://www.youtube.com/shorts/WVfoafzZ-r8",
+      "youtubeVideos": [
+  "https://youtube.com/shorts/vzDGfYgpkRY?feature=share",
+  "https://youtube.com/shorts/jInqd48ClM4?feature=share"
+],
       "links": {
         "googlePlay": "https://play.google.com/store/apps/details?id=com.rynkargames.moneyempiregetrich",
         "appStore": "",

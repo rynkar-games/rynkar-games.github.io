@@ -21,7 +21,7 @@
  let imageAssets={};
  const image = (src, alt, klass='', eager=false, sizes='(max-width: 700px) 100vw, 50vw') => {
   if(!safeUrl(src))return '';
-  const asset=imageAssets[src];
+  const asset=src===data.siteSettings.logoImage?undefined:imageAssets[src];
   const loading=eager?'fetchpriority="high" loading="eager"':'loading="lazy"';
   if(!asset||!safeUrl(asset.src))return `<img src="${safeUrl(src)}" alt="${escape(alt)}" class="${klass}" ${loading} decoding="async">`;
   const preview=/^data:image\/webp;base64,[A-Za-z0-9+/=]+$/.test(asset.preview)?asset.preview:'';

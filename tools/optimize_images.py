@@ -99,7 +99,8 @@ def prepare(root: Path, document: dict):
     cache = previous.get('images', {})
     images, processed, generated = {}, {}, set()
     stats = dict(images=0, originalBytes=0, fullBytes=0, displayBytes=0, cacheHits=0)
-    fields = [(data['siteSettings'], 'logoImage'), (data['hero'], 'backgroundImage')]
+    # Keep the studio logo in its original format and colors.
+    fields = [(data['hero'], 'backgroundImage')]
     for game in data['games']:
         fields.append((game, 'image'))
         if game.get('icon'):
